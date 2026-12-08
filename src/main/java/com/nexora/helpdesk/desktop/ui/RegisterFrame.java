@@ -1,17 +1,11 @@
 package com.nexora.helpdesk.desktop.ui;
 
-import javax.swing.*;
 import java.awt.*;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
-import java.util.HashMap;
-import java.util.Map;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import javax.swing.*;
+
+import com.nexora.helpdesk.desktop.api.ApiClient;
 
 public class RegisterFrame extends JFrame {
 
@@ -24,14 +18,7 @@ public class RegisterFrame extends JFrame {
     private JButton registerButton;
     private JButton loginButton;
 
-    private final HttpClient httpClient =
-            HttpClient.newHttpClient();
-
-    private final ObjectMapper objectMapper =
-            new ObjectMapper();
-
-    private static final String REGISTER_URL =
-            "http://localhost:8080/api/auth/register";
+    private final ApiClient api = new ApiClient();
 
     public RegisterFrame() {
 
@@ -79,7 +66,7 @@ public class RegisterFrame extends JFrame {
 
         mainPanel.add(titleLabel, gbc);
 
-        // Name
+        // Full Name
         addLabel(mainPanel, gbc, "Full Name:", 1);
 
         nameField = new JTextField(20);
@@ -125,6 +112,7 @@ public class RegisterFrame extends JFrame {
 
         gbc.gridy = 10;
         gbc.insets = new Insets(7, 12, 7, 12);
+
         mainPanel.add(loginButton, gbc);
 
         // Add Panel
@@ -136,12 +124,17 @@ public class RegisterFrame extends JFrame {
         );
 
         loginButton.addActionListener(e -> {
+
             new LoginFrame().setVisible(true);
             dispose();
+
         });
     }
 
-    // Label Method
+    // =========================================
+    // LABEL METHOD
+    // =========================================
+
     private void addLabel(
             JPanel panel,
             GridBagConstraints gbc,
@@ -161,7 +154,10 @@ public class RegisterFrame extends JFrame {
         panel.add(label, gbc);
     }
 
-    // Text Field Method
+    // =========================================
+    // TEXT FIELD METHOD
+    // =========================================
+
     private void addField(
             JPanel panel,
             GridBagConstraints gbc,
@@ -175,7 +171,10 @@ public class RegisterFrame extends JFrame {
         panel.add(field, gbc);
     }
 
- // Button Styling
+    // =========================================
+    // BUTTON STYLING
+    // =========================================
+
     private void styleButton(JButton button) {
 
         button.setBackground(Color.WHITE);
@@ -188,39 +187,42 @@ public class RegisterFrame extends JFrame {
 
         button.setRolloverEnabled(false);
 
-        button.setFont(new Font("Arial", Font.BOLD, 14));
+        button.setFont(
+                new Font("Arial", Font.BOLD, 14)
+        );
 
         button.setCursor(
                 Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
         );
     }
 
+    // =========================================
+    // REGISTRATION METHOD
+    // =========================================
 
-    // Registration Method
     private void registerUser() {
 
         String name = nameField.getText().trim();
         String email = emailField.getText().trim();
 
         char[] password = passwordField.getPassword();
+
         char[] confirmPassword =
                 confirmPasswordField.getPassword();
 
         // Empty Field Validation
-        if (name.isEmpty() ||
-                email.isEmpty() ||
-                password.length == 0 ||
-                confirmPassword.length == 0) {
+        if (name.isEmpty()
+                || email.isEmpty()
+                || password.length == 0
+                || confirmPassword.length == 0) {
 
-            JOptionPane.showMessageDialog(
-                    this,
+            showMessage(
                     "Please fill all fields.",
                     "Validation Error",
                     JOptionPane.WARNING_MESSAGE
             );
 
-            Arrays.fill(password, '\0');
-            Arrays.fill(confirmPassword, '\0');
+            clearPasswords(password, confirmPassword);
             return;
         }
 
@@ -228,101 +230,59 @@ public class RegisterFrame extends JFrame {
         if (!email.matches(
                 "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$")) {
 
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Please enter a valid email address."
+            showMessage(
+                    "Please enter a valid email address.",
+                    "Invalid Email",
+                    JOptionPane.WARNING_MESSAGE
             );
 
-            Arrays.fill(password, '\0');
-            Arrays.fill(confirmPassword, '\0');
+            clearPasswords(password, confirmPassword);
             return;
         }
 
         // Password Match Validation
         if (!Arrays.equals(password, confirmPassword)) {
 
-            JOptionPane.showMessageDialog(
-                    this,
+            showMessage(
                     "Passwords do not match.",
                     "Validation Error",
                     JOptionPane.WARNING_MESSAGE
             );
 
-            Arrays.fill(password, '\0');
-            Arrays.fill(confirmPassword, '\0');
+            clearPasswords(password, confirmPassword);
             return;
         }
 
+        // Password Length Validation
         if (password.length < 8) {
 
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Password must contain at least 8 characters."
+            showMessage(
+                    "Password must contain at least 8 characters.",
+                    "Weak Password",
+                    JOptionPane.WARNING_MESSAGE
             );
 
-            Arrays.fill(password, '\0');
-            Arrays.fill(confirmPassword, '\0');
+            clearPasswords(password, confirmPassword);
             return;
         }
 
+        // Clear Confirmation Password
         Arrays.fill(confirmPassword, '\0');
 
+        // Disable Button
         registerButton.setEnabled(false);
         registerButton.setText("Registering...");
 
         // API Request
-        new SwingWorker<String, Void>() {
+        new SwingWorker<Void, Void>() {
 
             @Override
-            protected String doInBackground()
+            protected Void doInBackground()
                     throws Exception {
 
-                Map<String, String> requestData =
-                        new HashMap<>();
+                api.register(name, email, password);
 
-                requestData.put("name", name);
-                requestData.put("email", email);
-                requestData.put(
-                        "password",
-                        new String(password)
-                );
-
-                String json =
-                        objectMapper.writeValueAsString(
-                                requestData
-                        );
-
-                HttpRequest request =
-                        HttpRequest.newBuilder()
-                                .uri(URI.create(REGISTER_URL))
-                                .header(
-                                        "Content-Type",
-                                        "application/json"
-                                )
-                                .POST(
-                                        HttpRequest.BodyPublishers.ofString(
-                                                json,
-                                                StandardCharsets.UTF_8
-                                        )
-                                )
-                                .build();
-
-                HttpResponse<String> response =
-                        httpClient.send(
-                                request,
-                                HttpResponse.BodyHandlers.ofString()
-                        );
-
-                if (response.statusCode() >= 200 &&
-                        response.statusCode() < 300) {
-
-                    return "SUCCESS";
-                }
-
-                throw new RuntimeException(
-                        "Registration failed: " +
-                        response.body()
-                );
+                return null;
             }
 
             @Override
@@ -331,38 +291,119 @@ public class RegisterFrame extends JFrame {
                 registerButton.setEnabled(true);
                 registerButton.setText("Register");
 
-                Arrays.fill(password, '\0');
+                clearPasswords(password);
 
                 try {
 
+                    // Registration Successful
                     get();
 
-                    JOptionPane.showMessageDialog(
-                            RegisterFrame.this,
+                    showMessage(
                             "Registration successful! Please login.",
-                            "Success",
+                            "Registration Successful",
                             JOptionPane.INFORMATION_MESSAGE
                     );
 
                     new LoginFrame().setVisible(true);
+
                     dispose();
 
                 } catch (Exception ex) {
 
-                    String message =
-                            ex.getCause() != null
-                            ? ex.getCause().getMessage()
-                            : ex.getMessage();
+                    String message = getFriendlyErrorMessage(ex);
 
-                    JOptionPane.showMessageDialog(
-                            RegisterFrame.this,
+                    showMessage(
                             message,
                             "Registration Error",
-                            JOptionPane.ERROR_MESSAGE
+                            JOptionPane.WARNING_MESSAGE
                     );
                 }
             }
 
         }.execute();
+    }
+
+    // =========================================
+    // FRIENDLY ERROR MESSAGE
+    // =========================================
+
+    private String getFriendlyErrorMessage(Exception ex) {
+
+        Throwable cause = ex;
+
+        while (cause.getCause() != null) {
+            cause = cause.getCause();
+        }
+
+        String message = cause.getMessage();
+
+        if (message == null || message.isBlank()) {
+
+            return "Registration failed. Please try again.";
+        }
+
+        // ApiClient already converts HTTP errors
+        // into user-friendly messages.
+
+        if (message.contains("Email already registered")) {
+
+            return "Email already registered. Please use a different email address.";
+        }
+
+        if (message.contains("Unable to connect")
+                || cause instanceof java.net.ConnectException) {
+
+            return "Unable to connect to server. Please try again later.";
+        }
+
+        if (message.contains("Invalid input")) {
+            return message;
+        }
+
+        if (message.contains("Server error")) {
+            return message;
+        }
+
+        if (message.contains("Something went wrong")) {
+            return message;
+        }
+
+        if (message.contains("already registered")) {
+            return "Email already registered. Please use a different email address.";
+        }
+
+        return "Registration failed. Please check your details and try again.";
+    }
+
+    // =========================================
+    // SHOW MESSAGE
+    // =========================================
+
+    private void showMessage(
+            String message,
+            String title,
+            int type) {
+
+        JOptionPane.showMessageDialog(
+                this,
+                message,
+                title,
+                type
+        );
+    }
+
+    // =========================================
+    // CLEAR PASSWORDS
+    // =========================================
+
+    private void clearPasswords(char[]... passwords) {
+
+        for (char[] password : passwords) {
+
+            Arrays.fill(password, '\0');
+        }
+
+        passwordField.setText("");
+        confirmPasswordField.setText("");
     }
 }
