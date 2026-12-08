@@ -334,18 +334,18 @@ A separate testing report will document test cases, actual results, and bugs fix
 
 ## Application Screenshots
 
-Create a `screenshots` folder in the project and add actual screenshots of the desktop application.
+Application screenshots are available in the Google Drive folder.
 
-Suggested screenshots:
+**[View Application Screenshots]([PASTE_YOUR_GOOGLE_DRIVE_LINK_HERE](https://drive.google.com/drive/folders/1UI7PVEy421HQeUEoGa2hsGBuo1DxfwNA?usp=drive_link))**
 
-1. Login Screen
-2. Registration Screen
-3. User Dashboard
-4. Create Ticket Screen
-5. Ticket List Screen
-6. Ticket Details Screen
-7. Agent Dashboard
-8. Ticket History Screen
+The folder includes screenshots of:
+- Login Screen
+- Registration Screen
+- User Dashboard
+- Agent Dashboard
+- Create Ticket Screen
+- Ticket Details Screen
+- Ticket History Screen
 
 ## Future Enhancements
 
