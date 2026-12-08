@@ -4,6 +4,29 @@ A desktop-based HelpDesk Support Ticket System developed using Java Swing, Sprin
 
 The system follows a client-server architecture, with a Java Swing desktop application communicating with a Spring Boot backend through REST APIs.
 
+## Download Latest Release
+
+The latest stable version of the HelpDesk Support Ticket System is available on GitHub.
+
+**Current Version:** v1.0
+
+**[Download HelpDesk Support Ticket System v1.0](YOUR_GITHUB_RELEASE_LINK)**
+
+Download the executable JAR file from the Assets section of the GitHub Release.
+
+### Requirements to Run
+- Java JDK 17
+- MySQL Server
+- `helpdesk_db` database
+
+### Run the Application
+
+Configure your MySQL database environment variables and start the application using:
+
+```bash
+java -Djava.awt.headless=false -jar helpdesk-0.0.1-SNAPSHOT.jar
+```
+
 ## Key Features
 
 ### 1. User Authentication
@@ -188,7 +211,6 @@ spring.jpa.show-sql=false
 
 Configure `DB_USERNAME` and `DB_PASSWORD` as environment variables.
 
-
 ## Installation and Setup
 
 ### Prerequisites
@@ -336,8 +358,8 @@ Suggested screenshots:
 
 ## Developer Information
 
-**Developer:** Nandini Mali 
-**Project Name:** HelpDesk Support Ticket System 
+**Developer:** Nandini Mali  
+**Project Name:** HelpDesk Support Ticket System  
 **Project Type:** Java Desktop Application with REST API Backend
 
 **Technologies:** Java, Spring Boot, Spring Security, Java Swing, MySQL, Spring Data JPA, Hibernate, Maven and REST APIs.
@@ -345,4 +367,3 @@ Suggested screenshots:
 ---
 
 *Developed as part of practical Java development experience, focusing on desktop application development, backend integration, database management, and application security.*
-
