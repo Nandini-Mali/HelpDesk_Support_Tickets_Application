@@ -10,7 +10,7 @@ The latest stable version of the HelpDesk Support Ticket System is available on 
 
 **Current Version:** v1.0
 
-**[Download HelpDesk Support Ticket System v1.0](YOUR_GITHUB_RELEASE_LINK)**
+**[Download HelpDesk Support Ticket System v1.0](java -Djava.awt.headless=false -jar helpdesk-0.0.1-SNAPSHOT.jar)**
 
 Download the executable JAR file from the Assets section of the GitHub Release.
 
